@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 
-FROM node:26.13.1-alpine3.24 AS build
+FROM node:26.14.0-alpine3.24 AS build
 WORKDIR /repo
 COPY package.json ./
 RUN npm install --global --no-fund --no-audit --no-update-notifier "$(node -p "require('./package.json').packageManager.split('+')[0]")"
@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts \
     && pnpm --filter "notifications-api^..." --if-present run build \
     && pnpm --filter notifications-api deploy --prod /out
 
-FROM node:26.13.1-alpine3.24
+FROM node:26.14.0-alpine3.24
 RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
