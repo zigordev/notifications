@@ -15,7 +15,7 @@ concurrency:
 jobs:
   pipeline:
     name: Pipeline
-    uses: zigordev/toolkit/.github/workflows/check.yml@4b2bbfc13ef5560297aa93886c7731cc9b0c0736 # v1.62.1
+    uses: zigordev/toolkit/.github/workflows/check.yml@c199ab0fa020efc62bf3fc04660a0ed1db5d1497 # v1.62.2
     with:
       product-folder: .
     permissions:
@@ -41,7 +41,7 @@ jobs:
     name: Publish
     needs: [check]
     if: github.event_name == 'push'
-    uses: zigordev/toolkit/.github/workflows/publish.yml@4b2bbfc13ef5560297aa93886c7731cc9b0c0736 # v1.62.1
+    uses: zigordev/toolkit/.github/workflows/publish.yml@c199ab0fa020efc62bf3fc04660a0ed1db5d1497 # v1.62.2
     permissions:
       contents: read
       packages: write
@@ -52,7 +52,7 @@ jobs:
     name: Deploy
     needs: [publish]
     if: github.event_name == 'push'
-    uses: zigordev/toolkit/.github/workflows/deploy.yml@4b2bbfc13ef5560297aa93886c7731cc9b0c0736 # v1.62.1
+    uses: zigordev/toolkit/.github/workflows/deploy.yml@c199ab0fa020efc62bf3fc04660a0ed1db5d1497 # v1.62.2
     with:
       target: notifications
       health-url: https://notifications.zigordev.com/health
@@ -67,7 +67,7 @@ jobs:
     name: Release
     needs: [check]
     if: github.event_name == 'push'
-    uses: zigordev/toolkit/.github/workflows/release.yml@4b2bbfc13ef5560297aa93886c7731cc9b0c0736 # v1.62.1
+    uses: zigordev/toolkit/.github/workflows/release.yml@c199ab0fa020efc62bf3fc04660a0ed1db5d1497 # v1.62.2
     permissions:
       contents: write
       id-token: write
