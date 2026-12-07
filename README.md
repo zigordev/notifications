@@ -182,7 +182,7 @@ The names are the contract with those rules. Renaming one of these metrics, an `
 
 ## How it runs in containers
 
-`compose.yaml` describes each service once, and the other two files hold only what differs. The service runs as the user `node`, on a read-only file system, with no capability, under 256 MiB and one CPU, behind a health check that also fails while `/tmp/drain` exists, so a deploy drains it first. The database's image is pinned by its digest, and the tests run the same one. The image carries `producers.json` and `flags.json`, so a change to either goes live with the deploy of its merge.
+`compose.yaml` describes each service once, and the other two files hold only what differs. The service runs as the user `node`, on a read-only file system, with no capability, under 256 MiB and one CPU, behind a health check that also fails while `/tmp/drain` exists, so a deploy drains it first. The check gives the service 120 seconds to start, as toolkit's [record 0071](https://github.com/zigordev/toolkit/blob/main/docs/adr/0071-apps-get-120-seconds-to-start-before-their-health-check-counts.md) says: on 2026-12-07, on a host that had just booted, the service took 57 seconds to come back, and playground's API did not start in time. The database's image is pinned by its digest, and the tests run the same one. The image carries `producers.json` and `flags.json`, so a change to either goes live with the deploy of its merge.
 
 `pnpm check:contract` builds the image and holds it, and the compose files, to the twelve promises of [the platform page](https://github.com/zigordev/toolkit/blob/main/docs/handbook/the-platform.md). The pipeline runs it on every pull request.
 

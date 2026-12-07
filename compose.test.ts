@@ -24,6 +24,8 @@ interface Service {
     readonly test?: readonly string[];
     readonly interval?: string;
     readonly retries?: number;
+    readonly start_period?: string;
+    readonly start_interval?: string;
   };
   readonly tmpfs?: readonly string[];
   readonly command?: readonly string[];
@@ -205,6 +207,11 @@ describe.each(apps)('%s', (app) => {
     expect(service?.labels?.['docker-rollout.pre-stop-hook']).toBe(
       `touch /tmp/drain && sleep ${interval * retries + 5}`
     );
+  });
+
+  it('has 120 seconds to start before a failed health check counts, because a host that has just booted starts slowly', () => {
+    expect(service?.healthcheck?.start_period).toBe('2m0s');
+    expect(service?.healthcheck?.start_interval).toBe('2s');
   });
 
   it('restarts unless it was stopped, because the host restarts itself at night', () => {
