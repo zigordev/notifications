@@ -229,8 +229,8 @@ catalogs:
       specifier: 1.63.0
       version: 1.63.0
     '@zigordev/stack':
-      specifier: 1.11.4
-      version: 1.11.4
+      specifier: 1.11.5
+      version: 1.11.5
     '@zigordev/test':
       specifier: 1.63.0
       version: 1.63.0
@@ -301,7 +301,7 @@ importers:
         version: 1.63.0(@biomejs/biome@2.6.10)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
       '@zigordev/stack':
         specifier: 'catalog:'
-        version: 1.11.4
+        version: 1.11.5
       lefthook:
         specifier: 'catalog:'
         version: 2.3.2
@@ -1865,8 +1865,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@zigordev/stack@1.11.4':
-    resolution: {integrity: sha512-37shW/miPUv3LDTIMe4RsPPwIkGkc8WRygiFVTXRXHh8AR61XN4g1bqNncdTiPr+nz2mS+pLo97WPGiY1wn2Vw==}
+  '@zigordev/stack@1.11.5':
+    resolution: {integrity: sha512-R/BluLhVYni2PmqiM+i3LDifdxKDdvZKxiMYh2HJdVdjZXaapXMMvO9GW/b66BYCLB4bU2qQYadxB+XRs4AxZw==}
     engines: {node: '>=26'}
     hasBin: true
 
@@ -5631,7 +5631,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@zigordev/stack@1.11.4': {}
+  '@zigordev/stack@1.11.5': {}
 
   '@zigordev/test@1.63.0(bare-buffer@3.7.3)(supports-color@7.2.0)(vitest@5.1.2)':
     dependencies:
