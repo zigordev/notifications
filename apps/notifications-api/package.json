@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "start": "node --import @zigordev/otel/register src/main.ts",
-    "dev": "node --env-file=.env.development --watch --import @zigordev/otel/register src/main.ts",
+    "dev": "sh ../../scripts/with-test-key.sh node --env-file=.env.development --watch --import @zigordev/otel/register src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
     "db:generate": "drizzle-kit generate",
     "migrate": "node --env-file=.env.development src/migrate.ts",

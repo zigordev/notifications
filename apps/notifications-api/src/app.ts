@@ -6,7 +6,7 @@ import * as schema from './db/schema.ts';
 import { readProducers } from './producers.ts';
 import { startWork, type WorkOptions } from './work.ts';
 
-export type WorkOverrides = Pick<WorkOptions, 'provider' | 'meter' | 'tuning'>;
+export type WorkOverrides = Pick<WorkOptions, 'provider' | 'pushProvider' | 'meter' | 'tuning'>;
 
 export interface AppOptions {
   readonly config: Config;
@@ -24,7 +24,7 @@ export async function buildApp(options: AppOptions) {
     docs: {
       title: 'Notifications API',
       description:
-        'The notifications service of the zigordev platform. Email requests and their outcomes travel over Kafka, so this API serves only its health route and these docs.',
+        'The notifications service of the zigordev platform. Email and push requests and their outcomes travel over Kafka, so this API serves only its health route and these docs.',
       version: '1.0.0',
     },
   });

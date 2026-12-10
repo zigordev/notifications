@@ -50,9 +50,24 @@ This page takes a laptop with nothing installed to notifications running in cont
 
 ## Kafka on the laptop
 
-The broker comes from `@zigordev/stack`, like the other shared services. Until the stack has it, the service starts with Kafka down: `/health` answers `degraded` with `kafka` down, and no request arrives. Everything else works, and the tests use a broker of their own.
+The broker comes from `@zigordev/stack`, like the other shared services, and `pnpm local:up` starts it first. The tests use a broker of their own.
 
 In its container the service reaches the broker at `kafka:9092`, on the network `zigordev`, as the user `notifications-api` with the throwaway password `local-only-notifications-api`, the one that `platform`'s stack gives that user. Mail goes to the stack's Mailpit at `mailpit:1025`, with no sign-in.
+
+## Push on the laptop
+
+Every app on the laptop sends its pushes through the shared Firebase test project, `zigordev-test`, as toolkit's [record 0070](https://github.com/zigordev/toolkit/blob/main/docs/adr/0070-push-uses-expo-notifications-and-a-firebase-project-per-product.md) says. The service needs that project's key, which lives in one file on the laptop, for every repo:
+
+1. In the Google Cloud console of `zigordev-test`, create the service account `push-sender` with the one role "Firebase Cloud Messaging API Admin", then Keys, Add key, Create new key, JSON. The browser downloads the key once.
+2. Move it to its place, readable by you only:
+
+   ```bash
+   mkdir -p ~/.config/zigordev/firebase && mv ~/Downloads/zigordev-test-*.json ~/.config/zigordev/firebase/zigordev-test.service-account.json && chmod 600 ~/.config/zigordev/firebase/zigordev-test.service-account.json
+   ```
+
+3. Run `pnpm local:up` again. The log line `push.configured` then lists every app in `producers.json`.
+
+The key never goes into git, a log line or a chat. Without it, the service still runs, and every push request fails as `not_configured`.
 
 ## Edit with hot reload
 
@@ -62,7 +77,7 @@ With the product up in containers, run the service on this Mac itself:
 pnpm dev api
 ```
 
-It runs under `node --watch`, at `http://127.0.0.1:3000`, with the settings of `apps/notifications-api/.env.development`. Those settings reach the broker at `localhost:9094`, the address the stack's broker will give processes on this Mac, and Mailpit's SMTP at `127.0.0.1:1025`. Until the stack has the broker and publishes Mailpit's SMTP port on this Mac, the dev service reports both down.
+It runs under `node --watch`, at `http://127.0.0.1:3000`, with the settings of `apps/notifications-api/.env.development` and the test key of push when the laptop has it. Those settings reach the broker at `localhost:9094`, the address the stack's broker gives processes on this Mac, and Mailpit's SMTP at `127.0.0.1:1025`. The stack does not publish Mailpit's SMTP port on this Mac yet, so the dev service reports the mail server down.
 
 ## When something does not work
 
@@ -76,3 +91,6 @@ It runs under `node --watch`, at `http://127.0.0.1:3000`, with the settings of `
 | `/health` answers `degraded` with `provider` down                         | The mail server cannot be reached                                                                                     | Check that the stack's Mailpit runs: `pnpm local:up` starts it                                                                                         |
 | `/health` answers `error` with `topics` down                              | Kafka says a topic of an app in `producers.json` does not exist. The log line `events.topic_missing` names the topics | `platform` makes the topics in `KAFKA_SETUP`. On the laptop, `pnpm local:up` runs that job first, and the part turns `up` once the service reads again |
 | <http://notifications.localhost/health> does not answer                   | The shared services are not running                                                                                   | Run `pnpm local:up` again. It starts them first                                                                                                        |
+| `push.configured` lists no app, and pushes fail as `not_configured`       | The service got no test key                                                                                           | Check that the key file is at its place and readable by you, as "Push on the laptop" says, then run `pnpm local:up` again                              |
+| The service does not start, and names `FCM_TEST_KEY`                      | The key file is not a service account's key                                                                           | Download a new key, as "Push on the laptop" says. The message names the field that is wrong, never the key                                             |
+| A push fails as `rejected`, and its attempt says `SENDER_ID_MISMATCH`     | The phone's token belongs to another Firebase project than the key                                                    | Build the app with the `google-services.json` of `zigordev-test`                                                                                       |

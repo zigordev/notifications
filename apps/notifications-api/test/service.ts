@@ -60,6 +60,7 @@ export async function startService(options: ServiceOptions): Promise<Service> {
     PRODUCERS_FILE: producersFile(options.producers),
     DELIVERY_RETRY_DELAY_SECONDS: '1',
     DELIVERY_RETRY_DELAY_MAX_SECONDS: '1',
+    PUSH_RETRY_DELAY_SECONDS: '1',
     PROVIDER_CHECK_INTERVAL_SECONDS: '1',
     ...options.smtp,
     ...options.env,
@@ -143,4 +144,53 @@ export function waitForStatus(
     (email) => email?.status === status,
     timeoutMs
   ) as Promise<EmailState>;
+}
+
+export interface PushState {
+  readonly id: string;
+  readonly status: string;
+  readonly failureReason: string | null;
+  readonly title: string | null;
+  readonly body: string | null;
+  readonly data: Readonly<Record<string, string>> | null;
+  readonly attempts: readonly { readonly outcome: string; readonly statusCode: number | null }[];
+}
+
+export async function pushState(
+  databaseUrl: string,
+  requestId: string
+): Promise<PushState | undefined> {
+  const client = new pg.Client({ connectionString: databaseUrl });
+  await client.connect();
+  try {
+    const found = await client.query<{
+      id: string;
+      status: string;
+      failure_reason: string | null;
+      title: string | null;
+      body: string | null;
+      data: Record<string, string> | null;
+    }>('SELECT id, status, failure_reason, title, body, data FROM pushes WHERE request_id = $1', [
+      requestId,
+    ]);
+    const push = found.rows[0];
+    if (push === undefined) {
+      return undefined;
+    }
+    const attempts = await client.query<{ outcome: string; status_code: number | null }>(
+      'SELECT outcome, status_code FROM push_attempts WHERE push_id = $1 ORDER BY created_at, id',
+      [push.id]
+    );
+    return {
+      id: push.id,
+      status: push.status,
+      failureReason: push.failure_reason,
+      title: push.title,
+      body: push.body,
+      data: push.data,
+      attempts: attempts.rows.map((row) => ({ outcome: row.outcome, statusCode: row.status_code })),
+    };
+  } finally {
+    await client.end();
+  }
 }

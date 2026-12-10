@@ -47,7 +47,23 @@ describe('readConfig', () => {
       DELIVERY_RETRY_DELAY_MAX_SECONDS: 300,
       PROVIDER_CHECK_INTERVAL_SECONDS: 30,
       EMAIL_BODY_RETENTION_DAYS: 30,
+      PUSH_RETRY_DELAY_SECONDS: 60,
+      PUSH_BODY_RETENTION_DAYS: 30,
+      fcmKeys: {},
     });
+  });
+
+  it('keeps every FCM key that has a value, and nothing else that starts like one', () => {
+    expect(
+      readConfig({
+        ...required,
+        FCM_TEST_KEY: '{"test":true}',
+        FCM_KEY_SHOP_API: '{"shop":true}',
+        FCM_KEY_EMPTY_API: '  ',
+        FCM_KEYS: '{"not":"a key"}',
+        FCM_KEY_lower: '{"not":"a key"}',
+      }).fcmKeys
+    ).toEqual({ FCM_TEST_KEY: '{"test":true}', FCM_KEY_SHOP_API: '{"shop":true}' });
   });
 
   it('reads several brokers, separated by commas', () => {
@@ -93,6 +109,12 @@ describe('readConfig', () => {
       { DELIVERY_RETRY_DELAY_SECONDS: '0' },
       'DELIVERY_RETRY_DELAY_SECONDS',
     ],
+    [
+      'a push retry delay of no seconds',
+      { PUSH_RETRY_DELAY_SECONDS: '0' },
+      'PUSH_RETRY_DELAY_SECONDS',
+    ],
+    ['a push retention of no days', { PUSH_BODY_RETENTION_DAYS: '0' }, 'PUSH_BODY_RETENTION_DAYS'],
   ])('refuses %s', (_name, wrong, variable) => {
     expect(issues(() => readConfig({ ...required, ...wrong }))).toEqual([variable]);
   });

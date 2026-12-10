@@ -223,9 +223,11 @@ describe('the service as a process', () => {
       });
     }
     expect(written.filter((line) => line.event !== undefined).map((line) => line.event)).toEqual([
+      'push.configured',
       'service.started',
       'service.stopping',
     ]);
+    expect(written.find((line) => line.event === 'push.configured')).toMatchObject({ apps: [] });
     expect(spans()).toEqual([]);
   }, 60_000);
 
@@ -269,6 +271,31 @@ describe('the service as a process', () => {
       expect(count('notifications.email.accepts', 'created')).toBe(1);
       expect(count('notifications.email.sends', 'sent')).toBe(1);
       expect(count('notifications.email.deliveries', 'sent')).toBe(1);
+    } finally {
+      await product.stop();
+    }
+  }, 60_000);
+
+  it('answers a push request it has no key for with push.failed, and counts it', async () => {
+    const product = startProduct({ app: shop, databaseUrl: productDatabase.url, kafka });
+    try {
+      let reason: string | undefined;
+      const outcome = await run(settings(), async (base) => {
+        await healthy(base);
+        const event = await product.requestPush({
+          device: { id: `phone-${randomUUID()}`, platform: 'android', token: 'fcm-token' },
+          title: 'Your order is on its way',
+          body: 'It arrives tomorrow.',
+        });
+        const answer = await product.pushOutcomeOf(event.id);
+        reason = answer.type === 'push.failed' ? answer.data.reason : answer.type;
+      });
+
+      expect(outcome.code).toBe(0);
+      expect(reason).toBe('not_configured');
+      expect(count('notifications.push.accepts', 'not_configured')).toBe(1);
+      expect(count('notifications.push.deliveries', 'not_configured')).toBe(1);
+      expect(count('notifications.push.sends', 'sent')).toBe(0);
     } finally {
       await product.stop();
     }

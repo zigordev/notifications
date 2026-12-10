@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Notifications API",
-    "description": "The notifications service of the zigordev platform. Email requests and their outcomes travel over Kafka, so this API serves only its health route and these docs.",
+    "description": "The notifications service of the zigordev platform. Email and push requests and their outcomes travel over Kafka, so this API serves only its health route and these docs.",
     "version": "1.0.0"
   },
   "components": {
