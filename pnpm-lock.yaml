@@ -250,8 +250,8 @@ catalogs:
       specifier: 0.24.2
       version: 0.24.2
     nodemailer:
-      specifier: 10.6.4
-      version: 10.6.4
+      specifier: 10.6.5
+      version: 10.6.5
     pg-boss:
       specifier: 12.41.0
       version: 12.41.0
@@ -355,7 +355,7 @@ importers:
         version: 5.12.8
       nodemailer:
         specifier: 'catalog:'
-        version: 10.6.4
+        version: 10.6.5
       pg:
         specifier: catalog:shipped
         version: 8.23.1
@@ -3285,8 +3285,8 @@ packages:
     resolution: {integrity: sha512-Z3lTE9pLaJF47NyMhd4ww1yFTAP8YhYI8SleJiHzM46Fgpm5cnNzSl9XfzFNqbaz+VlJrIj3fXQ4DeN1Rjm6cw==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.4:
-    resolution: {integrity: sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==}
+  nodemailer@10.6.5:
+    resolution: {integrity: sha512-1ddDjFAIlMzUZv8U3Sfi8ajJetrJP1GBTDM2b6V6Kz9ootDcuuh/2hH5k59s3W27r6/egwAEU3i8ob9doNiE/g==}
     engines: {node: '>=20.0.0'}
 
   non-error@0.1.0:
@@ -7065,7 +7065,7 @@ snapshots:
       emojilib: 2.4.0
       skin-tone: 2.0.0
 
-  nodemailer@10.6.4: {}
+  nodemailer@10.6.5: {}
 
   non-error@0.1.0: {}
 
