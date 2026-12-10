@@ -1,6 +1,12 @@
 import type { Meter, ObservableResult } from '@opentelemetry/api';
+import { pushFailureReasons } from '@zigordev/notifications-events';
 import { type ComponentStatus, createCounterAtZero } from '@zigordev/otel';
-import { type AttemptOutcome, attemptOutcomes } from './db/schema.ts';
+import {
+  type AttemptOutcome,
+  attemptOutcomes,
+  type PushAttemptOutcome,
+  pushAttemptOutcomes,
+} from './db/schema.ts';
 
 export const acceptOutcomes = ['created', 'replayed', 'forbidden'] as const;
 export type AcceptOutcome = (typeof acceptOutcomes)[number];
@@ -45,6 +51,57 @@ export function createMetrics(meter: Meter, producers: readonly string[]): Metri
     description: 'Time from accepting an email to the provider accepting it',
     unit: 's',
     advice: { explicitBucketBoundaries: [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 900, 3600] },
+  });
+  return {
+    accepted: (producer, outcome) => accepts.add(1, { producer, outcome }),
+    attempted: (producer, outcome) => attempts.add(1, { producer, outcome }),
+    delivered: (producer, outcome) => deliveries.add(1, { producer, outcome }),
+    deliveryDuration: (producer, seconds) => duration.record(seconds, { producer }),
+  };
+}
+
+export const pushAcceptOutcomes = ['created', 'replayed', 'not_configured'] as const;
+export type PushAcceptOutcome = (typeof pushAcceptOutcomes)[number];
+
+export const pushDeliveryOutcomes = ['sent', ...pushFailureReasons] as const;
+export type PushDeliveryOutcome = (typeof pushDeliveryOutcomes)[number];
+
+export interface PushMetrics {
+  accepted(producer: string, outcome: PushAcceptOutcome): void;
+  attempted(producer: string, outcome: PushAttemptOutcome): void;
+  delivered(producer: string, outcome: PushDeliveryOutcome): void;
+  deliveryDuration(producer: string, seconds: number): void;
+}
+
+export function createPushMetrics(meter: Meter, producers: readonly string[]): PushMetrics {
+  const accepts = createCounterAtZero(
+    meter,
+    'notifications.push.accepts',
+    {
+      description: 'Push requests read from Kafka: new, read again, or with no key to send them',
+      unit: '{push}',
+    },
+    attributeSets(producers, pushAcceptOutcomes)
+  );
+  const attempts = createCounterAtZero(
+    meter,
+    'notifications.push.sends',
+    { description: 'Attempts to hand a push to FCM, by outcome', unit: '{attempt}' },
+    attributeSets(producers, pushAttemptOutcomes)
+  );
+  const deliveries = createCounterAtZero(
+    meter,
+    'notifications.push.deliveries',
+    {
+      description: 'Pushes that reached a final state: sent, or failed with its reason',
+      unit: '{push}',
+    },
+    attributeSets(producers, pushDeliveryOutcomes)
+  );
+  const duration = meter.createHistogram('notifications.push.delivery.duration', {
+    description: 'Time from accepting a push to FCM accepting it',
+    unit: 's',
+    advice: { explicitBucketBoundaries: [0.25, 0.5, 1, 2, 5, 10, 30, 60, 300, 900, 3600] },
   });
   return {
     accepted: (producer, outcome) => accepts.add(1, { producer, outcome }),

@@ -1,17 +1,18 @@
 # notifications
 
-The notifications service of the zigordev platform. Every product sends its email through it: a product sends a request event over Kafka, the service delivers the email over SMTP, retries what can still succeed, and answers with an outcome event, sent or failed. toolkit's [record 0042](https://github.com/zigordev/toolkit/blob/main/docs/adr/0042-notifications-takes-requests-and-gives-outcomes-over-kafka.md) holds that decision.
+The notifications service of the zigordev platform. Every product sends its email and its push notifications through it: a product sends a request event over Kafka, the service delivers the email over SMTP or the push through Firebase Cloud Messaging, retries what can still succeed, and answers with an outcome event, sent or failed. toolkit's [record 0042](https://github.com/zigordev/toolkit/blob/main/docs/adr/0042-notifications-takes-requests-and-gives-outcomes-over-kafka.md) holds that decision.
 
-The repo was made on 2026-11-25 from the API half of [toolkit](https://github.com/zigordev/toolkit)'s product template, step 5.1 of the Build plan. Step 5.2 replaced the template's example feature with the service, carried over from November's code: the queue, SMTP delivery, the outcomes and retries, and the deletion of message bodies after 30 days.
+The repo was made on 2026-11-25 from the API half of [toolkit](https://github.com/zigordev/toolkit)'s product template, step 5.1 of the Build plan. Step 5.2 replaced the template's example feature with the service, carried over from November's code: the queue, SMTP delivery, the outcomes and retries, and the deletion of message bodies after 30 days. On 2026-12-10, phase 6 added the push sender.
 
 ## What it is
 
 | Path                            | What it holds                                                                                                                                                                              |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/notifications-api`        | The service: a Fastify app on `@zigordev/api` that reads requests from Kafka, delivers them, and answers each one. Its producers in `producers.json`, its flags in `flags.json`, its image |
-| `packages/notifications-events` | `@zigordev/notifications-events`: the request event, the two outcome events and the names of their topics, which the service and every product share                                       |
+| `packages/notifications-events` | `@zigordev/notifications-events`: the two request events, their outcome events and the names of their topics, which the service and every product share                                    |
 | `compose.yaml`                  | The whole product as it runs everywhere: the service, its migrate job and its PostgreSQL, each with its limits and health check                                                            |
-| `compose.local.yaml`            | What differs on the laptop: the image is built here, mail goes to Mailpit, Kafka takes a throwaway password, and PostgreSQL answers on `127.0.0.1:5435`                                    |
+| `compose.local.yaml`            | What differs on the laptop: the image is built here, mail goes to Mailpit, Kafka takes a throwaway password, PostgreSQL answers on `127.0.0.1:5435`, and the test key of push comes in     |
+| `scripts/with-test-key.sh`      | Gives `pnpm local:up` and `pnpm dev api` the laptop's test key for push, when the laptop has one                                                                                           |
 | `compose.production.yaml`       | What differs in production: the address, mail through Amazon SES, and that the deploy runs the migrate job itself                                                                          |
 | `compose.test.ts`               | The test that holds the three compose files and the Dockerfile to the container rules                                                                                                      |
 | `.env.production.example`       | The names of the secrets that production needs. Only the names: the values live in AWS Parameter Store                                                                                     |
@@ -23,6 +24,8 @@ Its product name is `notifications`, so its app is `notifications-api`. An app h
 ## Why it exists
 
 One service delivers the email of every product, to Mailpit on the laptop and through Amazon SES in production. Delivery, retries, limits and the mail credentials then live in one place, with one log of every email. toolkit's [record 0019](https://github.com/zigordev/toolkit/blob/main/docs/adr/0019-email-through-the-notifications-service.md) chose the service, and record 0042 moved its requests and answers to Kafka, so a product keeps working while the service or the broker is down: its requests wait in its own outbox, then in Kafka.
+
+Push follows the same path, as toolkit's records [0045](https://github.com/zigordev/toolkit/blob/main/docs/adr/0045-mobile-apps-are-built-with-expo-beside-the-web-app.md) and [0070](https://github.com/zigordev/toolkit/blob/main/docs/adr/0070-push-uses-expo-notifications-and-a-firebase-project-per-product.md) say: each product keeps its users' phones, and the service holds the keys that send to them, retries, and answers.
 
 It is also the first real service through the whole pipeline, so it proves the service half of the platform. [Record 0001](docs/adr/0001-notifications-starts-from-the-api-half-of-the-template.md) says why it starts from the template.
 
@@ -46,7 +49,17 @@ flowchart LR
 4. **The service answers.** When the email is sent, or has failed for good, the service writes `email.sent` or `email.failed` into its own outbox, in the same transaction as the email's new status, and its relay sends it to the product's outcome topic, `notifications.outcomes.<app>`. The outcome names the request, never the address.
 5. **The bodies go after 30 days.** Every day at 03:17 UTC, a job deletes the HTML and the text of every email that was sent or failed more than 30 days before. The trail of the email and of every attempt stays.
 
-[The user manual](docs/user-manual.md) shows a product's side, with code. Records [0002](docs/adr/0002-requests-and-outcomes-travel-on-topics-named-after-the-service.md), [0003](docs/adr/0003-delivery-carries-over-novembers-smtp-path-outcomes-and-retries.md) and [0004](docs/adr/0004-bodies-are-deleted-30-days-after-an-email-ends.md) hold the decisions.
+### A push
+
+A push takes the same path, with its own queue, `push-deliveries`:
+
+1. **A product sends a `push.requested` event** on the same request topic, with one phone's device token, a title, a body and, if wanted, data for the app.
+2. **The service accepts it once,** in the same consumer as the email. It stores the push and queues its delivery in one transaction. When it has no key for the product, or the phone is an iPhone, the push fails at once as `not_configured`, and keeps neither its token nor its texts.
+3. **The worker sends it to FCM.** It signs in to Google with the product's key, with Node's own crypto, and sends one request to FCM's HTTP v1 API. A busy FCM is asked again after 60 seconds, then after longer pauses, five times in all. A dead token, or a refusal, fails at once.
+4. **The service answers** with `push.sent` or `push.failed` on the product's outcome topic. The reasons `unregistered` and `invalid_token` tell the product to forget that phone.
+5. **The token and the texts go after 30 days,** in the same daily job as the email's bodies: the device token, the title, the body and the data. The device's id and the trail of every try stay.
+
+[The user manual](docs/user-manual.md) shows a product's side, with code. Records [0002](docs/adr/0002-requests-and-outcomes-travel-on-topics-named-after-the-service.md), [0003](docs/adr/0003-delivery-carries-over-novembers-smtp-path-outcomes-and-retries.md) [0004](docs/adr/0004-bodies-are-deleted-30-days-after-an-email-ends.md) and [0005](docs/adr/0005-push-goes-straight-to-fcm-signed-in-with-nodes-own-crypto.md) hold the decisions.
 
 ## What it is built with
 
@@ -58,6 +71,8 @@ flowchart LR
 | Apache Kafka 4     | The platform's broker, which `platform` runs. Each app signs in as its own user, with SCRAM-SHA-512                      |
 | pg-boss            | The delivery queue, its retries and its dead letters, and the daily retention job, inside the service's own PostgreSQL   |
 | nodemailer         | Sends each email over SMTP: to Mailpit on the laptop and in the tests, to Amazon SES in production                       |
+| FCM HTTP v1        | Google's Firebase Cloud Messaging, which sends each push to an Android phone. Free on Firebase's Spark plan              |
+| `node:crypto`      | Signs the service's sign-in to Google with the product's key, in RS256, with no Google library                           |
 | `@zigordev/config` | Reads the settings from the environment once, and stops the service when one is wrong                                    |
 | `@zigordev/otel`   | The traces, metrics and log lines, and the answer of the health route                                                    |
 | `@zigordev/api`    | The base: the error format, the OpenAPI pages, the database and the stop                                                 |
@@ -98,29 +113,33 @@ Every other repo's `local:up` runs a copy of notifications from its published im
 | `http://mail.localhost`                      | Mailpit, with every email the service sent on this laptop                                                    |
 | `http://grafana.localhost`                   | Grafana. The dashboard named App, in the folder zigordev, lists `notifications-api`                          |
 
-Until the broker is in `@zigordev/stack`, the service runs with Kafka down: `/health` answers `degraded`, and no request arrives. The tests use a broker of their own. `pnpm local:down` stops the product and leaves the shared services running. [The local guide](docs/local-first-start.md) has every step, and `pnpm dev api` for hot reload.
+To send a real push from the laptop, keep the key of the shared Firebase test project, `zigordev-test`, at `~/.config/zigordev/firebase/zigordev-test.service-account.json`, readable by you only. `pnpm local:up` and `pnpm dev api` pass it to the service as `FCM_TEST_KEY`. Without it, every push request fails as `not_configured`, and the log line `push.configured` lists no app. `pnpm local:down` stops the product and leaves the shared services running. [The local guide](docs/local-first-start.md) has every step, and `pnpm dev api` for hot reload.
 
 ## The settings
 
-| Variable                           | Read by          | What it holds                                                                   | When it is not set       |
-| ---------------------------------- | ---------------- | ------------------------------------------------------------------------------- | ------------------------ |
-| `OTEL_SERVICE_NAME`                | The API, the job | The app's one name                                                              | The app does not start   |
-| `OTEL_SERVICE_VERSION`             | The API, the job | The version that runs, shown in its logs, traces and metrics                    | It is left out           |
-| `LOG_LEVEL`                        | The API, the job | `debug`, `info`, `warn` or `error`                                              | `info`                   |
-| `PORT`, `HOST`                     | The API          | Where it listens                                                                | 3000, on every address   |
-| `DATABASE_URL`                     | The API, the job | The address of the app's database, as its own role                              | The app does not start   |
-| `DATABASE_ADMIN_URL`               | The job          | The superuser's address, to make the app's role and database                    | The job only migrates    |
-| `KAFKA_BROKERS`                    | The API          | The brokers, as `host:port`, separated by commas                                | The API does not start   |
-| `KAFKA_USERNAME`, `KAFKA_PASSWORD` | The API          | Its Kafka user, `notifications-api`, and its password                           | The API does not start   |
-| `SMTP_HOST`, `SMTP_PORT`           | The API          | The mail server                                                                 | The API does not start   |
-| `SMTP_SECURITY`                    | The API          | `starttls`, `tls` or `none`                                                     | `starttls`               |
-| `SMTP_USER`, `SMTP_PASSWORD`       | The API          | The sign-in of the mail server, both or neither                                 | No sign-in               |
-| `PRODUCERS_FILE`                   | The API          | The path of the list of apps that may send email, with the senders each may use | Its own `producers.json` |
-| `FLAGS_FILE`                       | The API          | The path of its flags file                                                      | Its own `flags.json`     |
-| `DELIVERY_RETRY_DELAY_SECONDS`     | The API          | The first pause before a deferred email is tried again                          | 30                       |
-| `DELIVERY_RETRY_DELAY_MAX_SECONDS` | The API          | The longest pause                                                               | 300                      |
-| `PROVIDER_CHECK_INTERVAL_SECONDS`  | The API          | How often it asks the mail server whether it is up                              | 30                       |
-| `EMAIL_BODY_RETENTION_DAYS`        | The API          | How long the bodies of a finished email are kept                                | 30                       |
+| Variable                           | Read by          | What it holds                                                                              | When it is not set                        |
+| ---------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `OTEL_SERVICE_NAME`                | The API, the job | The app's one name                                                                         | The app does not start                    |
+| `OTEL_SERVICE_VERSION`             | The API, the job | The version that runs, shown in its logs, traces and metrics                               | It is left out                            |
+| `LOG_LEVEL`                        | The API, the job | `debug`, `info`, `warn` or `error`                                                         | `info`                                    |
+| `PORT`, `HOST`                     | The API          | Where it listens                                                                           | 3000, on every address                    |
+| `DATABASE_URL`                     | The API, the job | The address of the app's database, as its own role                                         | The app does not start                    |
+| `DATABASE_ADMIN_URL`               | The job          | The superuser's address, to make the app's role and database                               | The job only migrates                     |
+| `KAFKA_BROKERS`                    | The API          | The brokers, as `host:port`, separated by commas                                           | The API does not start                    |
+| `KAFKA_USERNAME`, `KAFKA_PASSWORD` | The API          | Its Kafka user, `notifications-api`, and its password                                      | The API does not start                    |
+| `SMTP_HOST`, `SMTP_PORT`           | The API          | The mail server                                                                            | The API does not start                    |
+| `SMTP_SECURITY`                    | The API          | `starttls`, `tls` or `none`                                                                | `starttls`                                |
+| `SMTP_USER`, `SMTP_PASSWORD`       | The API          | The sign-in of the mail server, both or neither                                            | No sign-in                                |
+| `PRODUCERS_FILE`                   | The API          | The path of the list of apps that may send, with the senders each may use                  | Its own `producers.json`                  |
+| `FLAGS_FILE`                       | The API          | The path of its flags file                                                                 | Its own `flags.json`                      |
+| `DELIVERY_RETRY_DELAY_SECONDS`     | The API          | The first pause before a deferred email is tried again                                     | 30                                        |
+| `DELIVERY_RETRY_DELAY_MAX_SECONDS` | The API          | The longest pause                                                                          | 300                                       |
+| `PROVIDER_CHECK_INTERVAL_SECONDS`  | The API          | How often it asks the mail server whether it is up                                         | 30                                        |
+| `EMAIL_BODY_RETENTION_DAYS`        | The API          | How long the bodies of a finished email are kept                                           | 30                                        |
+| `FCM_KEY_<APP>`                    | The API          | The service account key file of the app's Firebase project, such as `FCM_KEY_TEMPLATE_API` | The test key, if any                      |
+| `FCM_TEST_KEY`                     | The API          | The key file of the shared test project, for every app without a key of its own            | The app's pushes fail as `not_configured` |
+| `PUSH_RETRY_DELAY_SECONDS`         | The API          | The first pause before a push is tried again. FCM asks for at least 60                     | 60                                        |
+| `PUSH_BODY_RETENTION_DAYS`         | The API          | How long the token, the title, the body and the data of a finished push are kept           | 30                                        |
 
 The compose files set every one that a container needs. The service reads nothing but environment variables and its two files.
 
@@ -128,19 +147,21 @@ The compose files set every one that a container needs. The service reads nothin
 
 The service keeps its state in its own PostgreSQL, `notifications-postgres`, as the role `notifications_api`. On the laptop it answers at `127.0.0.1:5435`, beside the template's on 5433 and the playground's on 5434.
 
-| Table            | Holds                                                                                                                |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `emails`         | One row per request: the producer, the request's id, the addresses, the subject, the bodies, the tags and the status |
-| `email_attempts` | One row per try: its outcome, the SMTP code, the provider's message id and how long it took                          |
-| `events_outbox`  | The outcome events waiting for the relay, from `@zigordev/events`                                                    |
-| `events_handled` | The ids of the requests already read, kept 30 days, from `@zigordev/events`                                          |
-| `pgboss.*`       | pg-boss's own schema: the queues `email-deliveries`, `email-dead-letters` and `email-retention`, and the schedule    |
+| Table            | Holds                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `emails`         | One row per request: the producer, the request's id, the addresses, the subject, the bodies, the tags and the status                                      |
+| `email_attempts` | One row per try: its outcome, the SMTP code, the provider's message id and how long it took                                                               |
+| `pushes`         | One row per push request: the producer, the request's id, the device's id, platform and token, the texts and the status                                   |
+| `push_attempts`  | One row per try: its outcome, FCM's status and error code, its message id and how long it took                                                            |
+| `events_outbox`  | The outcome events waiting for the relay, from `@zigordev/events`                                                                                         |
+| `events_handled` | The ids of the requests already read, kept 30 days, from `@zigordev/events`                                                                               |
+| `pgboss.*`       | pg-boss's own schema: the queues `email-deliveries`, `email-dead-letters`, `email-retention`, `push-deliveries` and `push-dead-letters`, and the schedule |
 
-Before the service starts, the one-shot job `notifications-api-migrate` makes the role and the database when they are missing, applies the migrations in `apps/notifications-api/drizzle/`, then installs pg-boss's schema, its three queues and the daily schedule. The service starts pg-boss without changing its schema, and refuses to start when a queue is missing. A change to the tables is a migration: `pnpm --dir apps/notifications-api run db:generate --name <change>` writes its SQL, and the `add-migration` skill holds the steps.
+Before the service starts, the one-shot job `notifications-api-migrate` makes the role and the database when they are missing, applies the migrations in `apps/notifications-api/drizzle/`, then installs pg-boss's schema, its five queues and the daily schedule. The service starts pg-boss without changing its schema, and refuses to start when a queue is missing. A change to the tables is a migration: `pnpm --dir apps/notifications-api run db:generate --name <change>` writes its SQL, and the `add-migration` skill holds the steps.
 
 ## What it reports
 
-Nothing personal reaches a log line, a metric or a span: no address, no subject, no body. Log lines name the email's id, the request's id and the producer.
+Nothing personal reaches a log line, a metric or a span: no address, no subject, no body, no device token, no push title. Log lines name the email's or the push's id, the request's id and the producer.
 
 | Log event                | Level | Means                                                                     |
 | ------------------------ | ----- | ------------------------------------------------------------------------- |
@@ -155,6 +176,16 @@ Nothing personal reaches a log line, a metric or a span: no address, no subject,
 | `provider.recovered`     | info  | The mail server answers again. Delivery goes on                           |
 | `email.bodies_deleted`   | info  | The daily job deleted old bodies, with their count                        |
 | `email.retention_failed` | error | The daily job failed. pg-boss tries it again                              |
+| `push.configured`        | info  | At start: the apps the service holds a push key for                       |
+| `push.accepted`          | info  | A push request was stored and its delivery queued                         |
+| `push.replayed`          | info  | A push request arrived again, and was not stored twice                    |
+| `push.not_configured`    | warn  | No key sends this push, or it is for an iPhone. It failed at once         |
+| `push.sent`              | info  | FCM took the push                                                         |
+| `push.retry_scheduled`   | warn  | FCM was busy. The push will be tried again                                |
+| `push.dead_lettered`     | error | The push failed for good, with its reason. `info` when the device is gone |
+| `push.delivery_failed`   | error | A push delivery threw. Its job is tried again                             |
+| `push.bodies_deleted`    | info  | The daily job deleted the texts of old pushes, with their count           |
+| `push.retention_failed`  | error | That part of the daily job failed. pg-boss tries it again                 |
 | `queue.failed`           | error | pg-boss reported an error                                                 |
 
 | Metric                                  | Labels            | Reports                                                                                       |
@@ -164,6 +195,10 @@ Nothing personal reaches a log line, a metric or a span: no address, no subject,
 | `notifications.email.deliveries`        | producer, outcome | Emails that ended: `sent` or `failed`                                                         |
 | `notifications.email.delivery.duration` | producer          | Seconds from the request to the mail server taking it                                         |
 | `notifications.provider.up`             | none              | `1` while the last check of the mail server passed, `0` while it failed. It checks every 30 s |
+| `notifications.push.accepts`            | producer, outcome | Push requests read: `created`, `replayed` or `not_configured`                                 |
+| `notifications.push.sends`              | producer, outcome | Tries: `sent`, `deferred`, `rejected`, `unregistered`, `invalid_token` or `not_configured`    |
+| `notifications.push.deliveries`         | producer, outcome | Pushes that ended: `sent`, or the reason they failed                                          |
+| `notifications.push.delivery.duration`  | producer          | Seconds from the request to FCM taking it                                                     |
 
 `@zigordev/events` adds the messaging metrics of the requests and the outcomes, and pg-boss those of its queues, among them `pgboss.queue.jobs`: the jobs of each queue by state. One trace follows a request from the product's send, through the service's consumer, the queue and the SMTP send, to the outcome's send. An idle service starts no trace.
 
@@ -192,4 +227,6 @@ On a merge to `main`, Publish builds `ghcr.io/zigordev/notifications-api` for ar
 
 ## What is left for later
 
-- **Step 5.5, production:** a real email sent from a merge with no manual step. It needs Amazon SES out of its sandbox, and an app in production that sends.
+- **An alert on push:** a rule in `platform` that fires when a push fails for good for a reason other than a gone device, read from `notifications.push.deliveries`.
+- **A key per product in production:** each product with a phone app gets its own Firebase project and key when it first ships. No product in production sends a push yet.
+- **APNs:** pushes to iPhones fail as `not_configured` until the service signs in to Apple's push service, in ES256 over HTTP/2.

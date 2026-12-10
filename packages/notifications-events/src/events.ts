@@ -1,12 +1,10 @@
 import { type DataOf, defineEvent, type EventOf, type EventsOf } from '@zigordev/events';
 import * as z from 'zod';
+import { byteLength, noControlCharacters, tagsSchema } from './fields.ts';
 
-const noControlCharacters = /^[^\p{Cc}]*$/u;
-const tagKey = /^[a-z][a-z0-9_.-]{0,63}$/;
-const encoder = new TextEncoder();
+export { maxTags } from './fields.ts';
 
 export const maxRequestBytes = 800_000;
-export const maxTags = 10;
 
 export const mailboxSchema = z.strictObject({
   email: z.email().max(254),
@@ -34,16 +32,13 @@ export const emailRequestSchema = z
       .regex(noControlCharacters, 'must not contain control characters'),
     html: z.string().min(1).max(maxRequestBytes).optional(),
     text: z.string().min(1).max(maxRequestBytes).optional(),
-    tags: z
-      .record(z.string().regex(tagKey, 'must be a lowercase key'), z.string().max(256))
-      .refine((tags) => Object.keys(tags).length <= maxTags, `must hold at most ${maxTags} tags`)
-      .default({}),
+    tags: tagsSchema,
   })
   .refine((request) => request.html !== undefined || request.text !== undefined, {
     message: 'give html, text or both',
     path: ['text'],
   })
-  .refine((request) => encoder.encode(JSON.stringify(request)).byteLength <= maxRequestBytes, {
+  .refine((request) => byteLength(request) <= maxRequestBytes, {
     message: `must be at most ${maxRequestBytes} bytes as JSON`,
   });
 

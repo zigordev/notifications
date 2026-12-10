@@ -1,5 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
@@ -45,15 +47,19 @@ interface Model {
 
 const folder = fileURLToPath(new URL('.', import.meta.url));
 
-function model(files: readonly string[], version?: string): Model {
-  const { VERSION: _inherited, ...env } = process.env;
+function model(
+  files: readonly string[],
+  version?: string,
+  extra: Readonly<Record<string, string>> = {}
+): Model {
+  const { VERSION: _inherited, FCM_TEST_KEY: _key, ...env } = process.env;
   const output = execFileSync(
     'docker',
     ['compose', ...files.flatMap((file) => ['--file', file]), 'config', '--format', 'json'],
     {
       cwd: folder,
       encoding: 'utf8',
-      env: version === undefined ? env : { ...env, VERSION: version },
+      env: { ...env, ...(version === undefined ? {} : { VERSION: version }), ...extra },
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   );
@@ -79,7 +85,7 @@ describe('the scripts', () => {
 
   it('start the shared services first, from the package notifications depends on, but without their own copy of notifications', () => {
     expect(manifest.scripts['local:up']).toBe(
-      `zigordev-stack up --without notifications && ${product} up --build --detach --wait`
+      `zigordev-stack up --without notifications && sh scripts/with-test-key.sh ${product} up --build --detach --wait`
     );
     expect(manifest.devDependencies['@zigordev/stack']).toBe('catalog:');
   });
@@ -103,6 +109,57 @@ describe('the scripts', () => {
   });
 });
 
+describe('the test key of the laptop', () => {
+  const script = `${folder}scripts/with-test-key.sh`;
+  const key = '{\n  "type": "service_account"\n}';
+
+  function home(withKey: boolean): string {
+    const made = mkdtempSync(join(tmpdir(), 'notifications-home-'));
+    if (withKey) {
+      const firebase = join(made, '.config', 'zigordev', 'firebase');
+      mkdirSync(firebase, { recursive: true });
+      writeFileSync(join(firebase, 'zigordev-test.service-account.json'), `${key}\n`, {
+        mode: 0o600,
+      });
+    }
+    return made;
+  }
+
+  function run(
+    env: Readonly<Record<string, string>>,
+    command = 'printenv FCM_TEST_KEY || echo none'
+  ) {
+    return spawnSync('sh', [script, 'sh', '-c', command], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '', ...env },
+    });
+  }
+
+  it('is read from its file and given to the command', () => {
+    expect(run({ HOME: home(true) }).stdout).toBe(`${key}\n`);
+  });
+
+  it('is left out when the file is not there', () => {
+    expect(run({ HOME: home(false) }).stdout).toBe('none\n');
+  });
+
+  it('gives way to a key that is already set', () => {
+    expect(run({ HOME: home(true), FCM_TEST_KEY: 'given' }).stdout).toBe('given\n');
+  });
+
+  it('ends with the code of the command', () => {
+    expect(run({ HOME: home(false) }, 'exit 3').status).toBe(3);
+  });
+
+  it('reaches the service on the laptop, line breaks and all, and never in production', () => {
+    const keyed = model(['compose.yaml', 'compose.local.yaml'], undefined, { FCM_TEST_KEY: key });
+
+    expect(keyed.services['notifications-api']?.environment?.FCM_TEST_KEY).toBe(key);
+    expect(laptop.services['notifications-api']?.environment?.FCM_TEST_KEY).toBe('');
+    expect(production.services['notifications-api']?.environment?.FCM_TEST_KEY).toBeUndefined();
+  });
+});
+
 describe.each(apps)('%s while it is edited', (app) => {
   const scripts = (
     JSON.parse(readFileSync(`${folder}apps/${app}/package.json`, 'utf8')) as {
@@ -111,9 +168,9 @@ describe.each(apps)('%s while it is edited', (app) => {
   ).scripts;
   const development = parseEnv(readFileSync(`${folder}apps/${app}/.env.development`, 'utf8'));
 
-  it('has a dev script that reloads it on a change, on this Mac only', () => {
+  it('has a dev script that reloads it on a change, on this Mac only, with the test key when there is one', () => {
     expect(scripts.dev).toBe(
-      'node --env-file=.env.development --watch --import @zigordev/otel/register src/main.ts'
+      'sh ../../scripts/with-test-key.sh node --env-file=.env.development --watch --import @zigordev/otel/register src/main.ts'
     );
   });
 

@@ -1,11 +1,11 @@
 import { metrics } from '@opentelemetry/api';
 import type { Database } from '@zigordev/events';
 import { createEnvelope } from '@zigordev/events';
-import { emailRequested } from '@zigordev/notifications-events';
+import { emailRequested, pushRequested } from '@zigordev/notifications-events';
 import { createLogger } from '@zigordev/otel';
 import { captureLogs } from '@zigordev/test/app';
 import { describe, expect, it } from 'vitest';
-import { createMetrics } from '../../metrics.ts';
+import { createMetrics, createPushMetrics } from '../../metrics.ts';
 import { createProducers, type ProducerEntry } from '../../producers.ts';
 import { requestsConsumer, requestsGroup } from './requests.ts';
 
@@ -16,6 +16,13 @@ function options(entries: readonly ProducerEntry[]) {
     metrics: createMetrics(metrics.getMeter('notifications-api-test'), []),
     logger: createLogger({ service: 'notifications-api', destination: captureLogs() }),
     retryPolicy: { retryDelaySeconds: 1, retryDelayMaxSeconds: 1 },
+    push: {
+      boss: { send: async () => 'job' },
+      provider: { canSend: () => true },
+      metrics: createPushMetrics(metrics.getMeter('notifications-api-test'), []),
+      logger: createLogger({ service: 'notifications-api', destination: captureLogs() }),
+      retryPolicy: { retryDelaySeconds: 1, retryDelayMaxSeconds: 1 },
+    },
   };
 }
 
@@ -26,13 +33,13 @@ describe('requestsConsumer', () => {
     expect(requestsConsumer(options([]))).toBeUndefined();
   });
 
-  it('reads the request topic of every producer, in its own group, with the usual pauses', () => {
+  it('reads the email and push requests of every producer, in its own group, with the usual pauses', () => {
     const consumer = requestsConsumer(options([shop, { ...shop, app: 'blog-api' }]));
 
     expect(consumer).toMatchObject({
       group: requestsGroup,
       topics: ['notifications.requests.shop-api', 'notifications.requests.blog-api'],
-      events: [emailRequested],
+      events: [emailRequested, pushRequested],
     });
     expect(consumer?.retryDelays).toBeUndefined();
   });

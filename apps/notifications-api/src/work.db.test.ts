@@ -3,6 +3,7 @@ import { useKafka } from '@zigordev/test/kafka';
 import { useTestDatabase } from '@zigordev/test/postgres';
 import { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { makeKeyFile } from '../test/google.ts';
 import { type Product, startProduct } from '../test/product.ts';
 import {
   createProducerTopics,
@@ -20,6 +21,7 @@ const noQueues = useTestDatabase();
 const noDeliveries = useTestDatabase();
 const broken = useTestDatabase();
 const brokenProduct = useTestDatabase();
+const withTestKey = useTestDatabase();
 const smtp = { SMTP_HOST: '127.0.0.1', SMTP_PORT: '1', SMTP_SECURITY: 'none' };
 
 class Clumsy implements EmailProvider {
@@ -57,13 +59,39 @@ async function deleteQueues(url: string, names: readonly string[]): Promise<void
 
 describe('the work of the service', () => {
   it('refuses to start, and closes what it opened, when the migrate job made no queues', async () => {
-    await deleteQueues(noQueues.url, ['email-deliveries', 'email-dead-letters', 'email-retention']);
+    await deleteQueues(noQueues.url, [
+      'email-deliveries',
+      'email-dead-letters',
+      'email-retention',
+      'push-deliveries',
+      'push-dead-letters',
+    ]);
 
     await expect(
       startService({ databaseUrl: noQueues.url, kafka, smtp, producers: [] })
     ).rejects.toThrow(
-      'The queues email-deliveries, email-dead-letters, email-retention do not exist: the migrate job makes them, so run it first'
+      'The queues email-deliveries, email-dead-letters, email-retention, push-deliveries, push-dead-letters do not exist: the migrate job makes them, so run it first'
     );
+  });
+
+  it('lends the test key to every producer, and logs which apps can send a push, never the key', async () => {
+    const key = makeKeyFile();
+    const shop = uniqueApp('shop');
+    const service = await startService({
+      databaseUrl: withTestKey.url,
+      kafka,
+      smtp,
+      producers: [{ app: shop, senders: ['shop@zigordev.test'] }],
+      env: { FCM_TEST_KEY: key.text },
+    });
+    try {
+      expect(service.logs.find('push.configured')).toEqual([
+        expect.objectContaining({ level: 'info', apps: [shop] }),
+      ]);
+      expect(JSON.stringify(service.logs.lines)).not.toContain('PRIVATE KEY');
+    } finally {
+      await service.app.close();
+    }
   });
 
   it('names the one queue that is missing', async () => {

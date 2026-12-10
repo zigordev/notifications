@@ -5,6 +5,7 @@ import { createLogger, type Logger } from '@zigordev/otel';
 import { PgBoss } from 'pg-boss';
 import { readMigrateConfig } from './config.ts';
 import { createQueues } from './features/delivery/queues.ts';
+import { createPushQueues } from './features/push/queues.ts';
 import { createRetentionSchedule } from './features/retention/retention.ts';
 
 export const migrations = fileURLToPath(new URL('../drizzle', import.meta.url));
@@ -21,6 +22,7 @@ export async function migrateQueues(url: string): Promise<void> {
   await boss.start();
   try {
     await createQueues(boss);
+    await createPushQueues(boss);
     await createRetentionSchedule(boss);
   } finally {
     await boss.stop({ graceful: false });
