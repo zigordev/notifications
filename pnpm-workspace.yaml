@@ -18,7 +18,7 @@ catalog:
   "@zigordev/events": 1.63.1
   "@zigordev/flags": 1.63.1
   "@zigordev/otel": 1.63.1
-  "@zigordev/stack": 1.14.0
+  "@zigordev/stack": 1.15.0
   "@zigordev/test": 1.63.1
   "drizzle-kit": 0.31.11
   "drizzle-orm": 0.45.4
