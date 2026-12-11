@@ -55,7 +55,7 @@ jobs:
     uses: zigordev/toolkit/.github/workflows/deploy.yml@b85785496b95b581d05261cd614c5d3b30af6ec3 # v1.63.1
     with:
       target: notifications
-      health-url: https://playground.zigordev.com/health
+      health-url: https://notifications.zigordev.com/health
     secrets:
       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
     permissions:
