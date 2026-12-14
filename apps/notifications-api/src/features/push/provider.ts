@@ -13,11 +13,7 @@ export interface SentPush {
 }
 
 export type PushFailureKind =
-  | 'deferred'
-  | 'rejected'
-  | 'unregistered'
-  | 'invalid_token'
-  | 'not_configured';
+  'deferred' | 'rejected' | 'unregistered' | 'invalid_token' | 'not_configured';
 
 export interface PushSendFailure {
   readonly kind: PushFailureKind;
