@@ -6,7 +6,7 @@ export const outcomeTopicPrefix = 'notifications.outcomes.';
 function checked(app: string): string {
   if (!appName.test(app)) {
     throw new Error(
-      `An app is named in lower case words joined by dashes, such as playground-api, not ${app}`
+      `An app is named in lower case words joined by dashes, such as template-api, not ${app}`
     );
   }
   return app;

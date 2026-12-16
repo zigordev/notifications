@@ -8,25 +8,22 @@ An app needs four things, once. The first three are code in `platform`, and the 
 
 | What                                                                                                             | Where                                                       |
 | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Its own Kafka user, named after the app, such as `playground-api`, with its password in Parameter Store          | `platform`, and the owner for the password                  |
+| Its own Kafka user, named after the app, such as `my-shop-api`, with its password in Parameter Store             | `platform`, and the owner for the password                  |
 | Its two topics: `notifications.requests.<app>` and `notifications.outcomes.<app>`, with their dead-letter topics | `platform`                                                  |
 | The access rules: it may write its request topic and read its outcome topic, and nothing else                    | `platform`                                                  |
 | Its entry in `apps/notifications-api/producers.json`: its name, and the addresses it may send from               | This repo, in a pull request that goes live with its deploy |
 
 ```json
 {
-  "producers": [
-    { "app": "playground-api", "senders": ["no-reply@zigordev.com", "help@zigordev.com"] }
-  ]
+  "producers": [{ "app": "my-shop-api", "senders": ["no-reply@zigordev.com", "help@zigordev.com"] }]
 }
 ```
 
 The first sender is the one the service uses when a request names none.
 
-Today the file names two apps, which both send sign-in's emails from `no-reply@zigordev.com`:
+Today the file names one app, which sends sign-in's emails from `no-reply@zigordev.com`:
 
 - `template-api`, the API of toolkit's product template. The template runs only on the laptop, so `platform` gives it its Kafka user and its rules there alone.
-- `playground-api`, the API of the playground, which runs in production too. `platform` gives it its Kafka user and its rules on every broker.
 
 The four topics of each exist on every broker, the production one too, because the service reads the request topic of every app in this file, and a single missing topic stops it reading any of them. So an app joins this file only after `platform` has made its topics in production.
 
@@ -41,9 +38,9 @@ import { emailRequested, requestTopicOf } from '@zigordev/notifications-events';
 
 await app.db.transaction(async (tx) => {
   const [user] = await tx.insert(users).values(signUp).returning();
-  const email = verifyEmail({ lang: 'es', product: 'Playground', link: confirmationUrl });
+  const email = verifyEmail({ lang: 'es', product: 'My Shop', link: confirmationUrl });
   const request = await addToOutbox(tx, {
-    topic: requestTopicOf('playground-api'),
+    topic: requestTopicOf('my-shop-api'),
     event: emailRequested,
     data: {
       to: { email: user.email, name: user.name },
@@ -80,8 +77,8 @@ import { defineConsumer } from '@zigordev/events';
 import { outcomeEvents, outcomeTopicOf } from '@zigordev/notifications-events';
 
 defineConsumer({
-  group: 'playground-api.email-outcomes',
-  topics: [outcomeTopicOf('playground-api')],
+  group: 'my-shop-api.email-outcomes',
+  topics: [outcomeTopicOf('my-shop-api')],
   events: outcomeEvents,
   handle: async (event, { tx }) => {
     const sent = event.type === 'email.sent';
@@ -130,7 +127,7 @@ import { pushRequested, requestTopicOf } from '@zigordev/notifications-events';
 await app.db.transaction(async (tx) => {
   for (const device of await devicesOf(tx, order.userId)) {
     await addToOutbox(tx, {
-      topic: requestTopicOf('playground-api'),
+      topic: requestTopicOf('my-shop-api'),
       event: pushRequested,
       data: {
         device: { id: device.id, platform: device.platform, token: device.token },
@@ -166,8 +163,8 @@ import {
 } from '@zigordev/notifications-events';
 
 defineConsumer({
-  group: 'playground-api.notification-outcomes',
-  topics: [outcomeTopicOf('playground-api')],
+  group: 'my-shop-api.notification-outcomes',
+  topics: [outcomeTopicOf('my-shop-api')],
   events: [...outcomeEvents, ...pushOutcomeEvents],
   handle: async (event, { tx }) => {
     if (event.type === 'push.failed' && isDeviceGone(event.data.reason)) {

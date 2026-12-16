@@ -62,7 +62,7 @@ import { addToOutbox } from '@zigordev/events';
 import { emailRequested, requestTopicOf } from '@zigordev/notifications-events';
 
 const request = await addToOutbox(tx, {
-  topic: requestTopicOf('playground-api'),
+  topic: requestTopicOf('my-shop-api'),
   event: emailRequested,
   data: {
     to: { email: 'ana@example.com', name: 'Ana' },
@@ -81,8 +81,8 @@ import { defineConsumer } from '@zigordev/events';
 import { outcomeEvents, outcomeTopicOf } from '@zigordev/notifications-events';
 
 defineConsumer({
-  group: 'playground-api.email-outcomes',
-  topics: [outcomeTopicOf('playground-api')],
+  group: 'my-shop-api.email-outcomes',
+  topics: [outcomeTopicOf('my-shop-api')],
   events: outcomeEvents,
   handle: async (event, { tx }) => {
     if (event.type === 'email.failed') {
@@ -106,7 +106,7 @@ import {
 } from '@zigordev/notifications-events';
 
 await addToOutbox(tx, {
-  topic: requestTopicOf('playground-api'),
+  topic: requestTopicOf('my-shop-api'),
   event: pushRequested,
   data: {
     device: { id: device.id, platform: 'android', token: device.token },
@@ -116,8 +116,8 @@ await addToOutbox(tx, {
 });
 
 defineConsumer({
-  group: 'playground-api.notification-outcomes',
-  topics: [outcomeTopicOf('playground-api')],
+  group: 'my-shop-api.notification-outcomes',
+  topics: [outcomeTopicOf('my-shop-api')],
   events: [...outcomeEvents, ...pushOutcomeEvents],
   handle: async (event, { tx }) => {
     if (event.type === 'push.failed' && isDeviceGone(event.data.reason)) {
