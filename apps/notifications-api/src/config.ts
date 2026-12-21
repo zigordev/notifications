@@ -35,8 +35,6 @@ const schema = z
     DELIVERY_RETRY_DELAY_MAX_SECONDS: seconds.default(300),
     PROVIDER_CHECK_INTERVAL_SECONDS: seconds.default(30),
     EMAIL_BODY_RETENTION_DAYS: z.coerce.number().int().min(1).default(30),
-    PUSH_RETRY_DELAY_SECONDS: seconds.default(60),
-    PUSH_BODY_RETENTION_DAYS: z.coerce.number().int().min(1).default(30),
   })
   .refine((config) => (config.SMTP_USER === undefined) === (config.SMTP_PASSWORD === undefined), {
     message: 'set both SMTP_USER and SMTP_PASSWORD, or neither',
@@ -48,25 +46,11 @@ const migrateSchema = z.object({
   DATABASE_ADMIN_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
 });
 
-const fcmKeyVariable = /^FCM_(?:TEST_KEY|KEY_[A-Z][A-Z0-9_]*)$/;
-
-export type Config = Readonly<z.output<typeof schema>> & {
-  readonly fcmKeys: Readonly<Record<string, string>>;
-};
+export type Config = z.output<typeof schema>;
 export type MigrateConfig = z.output<typeof migrateSchema>;
 
-function fcmKeysOf(env: Env): Readonly<Record<string, string>> {
-  const keys: Record<string, string> = {};
-  for (const [name, value] of Object.entries(env)) {
-    if (fcmKeyVariable.test(name) && value !== undefined && value.trim() !== '') {
-      keys[name] = value;
-    }
-  }
-  return Object.freeze(keys);
-}
-
 export function readConfig(env: Env = process.env): Config {
-  return Object.freeze({ ...loadConfig(schema, { env }), fcmKeys: fcmKeysOf(env) });
+  return loadConfig(schema, { env });
 }
 
 export function readMigrateConfig(env: Env = process.env): MigrateConfig {

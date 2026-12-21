@@ -47,18 +47,15 @@ describe('the migrate job', () => {
 
     expect(code).toBe(0);
     expect(logs.find('migration.finished')).toEqual([
-      expect.objectContaining({ applied: 5, total: 5 }),
+      expect.objectContaining({ applied: 6, total: 6 }),
     ]);
     expect(logs.events().at(-1)).toBe('migration.queues_ready');
     const url = address(name, password, name);
     expect(await query(url, 'SELECT count(*)::int AS emails FROM emails')).toEqual([{ emails: 0 }]);
-    expect(await query(url, 'SELECT count(*)::int AS pushes FROM pushes')).toEqual([{ pushes: 0 }]);
     expect(await query(url, 'SELECT name FROM pgboss.queue ORDER BY name')).toEqual([
       { name: 'email-dead-letters' },
       { name: 'email-deliveries' },
       { name: 'email-retention' },
-      { name: 'push-dead-letters' },
-      { name: 'push-deliveries' },
     ]);
   });
 

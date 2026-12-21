@@ -76,4 +76,12 @@ describe('the emails table', () => {
 
     expect(rows).toEqual([{ gone: true }]);
   });
+
+  it('holds no table of the push sender any more', async () => {
+    const { rows } = await client.query(
+      "SELECT to_regclass('public.pushes') IS NULL AS pushes, to_regclass('public.push_attempts') IS NULL AS attempts"
+    );
+
+    expect(rows).toEqual([{ pushes: true, attempts: true }]);
+  });
 });
