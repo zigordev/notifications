@@ -15,4 +15,4 @@ To add one, use the `write-decision-record` skill, or copy [its template](../../
 | [0003](0003-delivery-carries-over-novembers-smtp-path-outcomes-and-retries.md) | Delivery carries over November's SMTP path, outcomes and retries | 2026-11-25 | accepted                            |
 | [0004](0004-bodies-are-deleted-30-days-after-an-email-ends.md)                 | Bodies are deleted 30 days after an email ends                   | 2026-11-25 | accepted, partly superseded by 0006 |
 | [0005](0005-push-goes-straight-to-fcm-signed-in-with-nodes-own-crypto.md)      | Push goes straight to FCM, signed in with Node's own crypto      | 2026-12-10 | accepted                            |
-| [0006](0006-the-reply-to-is-deleted-with-the-bodies.md)                        | The reply-to is deleted with the bodies                          | 2026-12-22 | proposed                            |
+| [0006](0006-the-reply-to-is-deleted-with-the-bodies.md)                        | The reply-to is deleted with the bodies                          | 2026-12-22 | accepted                            |

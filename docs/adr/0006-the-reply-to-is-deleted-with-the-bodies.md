@@ -1,6 +1,6 @@
 # 0006. The reply-to is deleted with the bodies
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-22
 - Supersedes: the line of [0004](0004-bodies-are-deleted-30-days-after-an-email-ends.md) that keeps every address
 
