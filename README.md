@@ -47,7 +47,7 @@ flowchart LR
 2. **The service accepts it once.** It reads every producer's request topic as its own Kafka user. In one transaction it stores the email and queues its delivery job in pg-boss, in its own PostgreSQL. The request's id is the email's key: a request that arrives twice is accepted once, and sent once. A sender that the product may not use fails at once.
 3. **The worker delivers it.** It sends the email over SMTP, and records every attempt with its outcome. A reply of 4xx is tried again after a pause that grows, five times in all. A reply of 5xx fails at once. A provider that cannot be reached pauses all delivery and counts no attempt, and `/health` answers `degraded` until it answers again.
 4. **The service answers.** When the email is sent, or has failed for good, the service writes `email.sent` or `email.failed` into its own outbox, in the same transaction as the email's new status, and its relay sends it to the product's outcome topic, `notifications.outcomes.<app>`. The outcome names the request, never the address.
-5. **The bodies go after 30 days.** Every day at 03:17 UTC, a job deletes the HTML and the text of every email that was sent or failed more than 30 days before. The trail of the email and of every attempt stays.
+5. **The bodies go after 30 days.** Every day at 03:17 UTC, a job deletes the HTML, the text and the reply-to address and name of every email that was sent or failed more than 30 days before. The trail of the email and of every attempt stays.
 
 ### A push
 
@@ -135,7 +135,7 @@ To send a real push from the laptop, keep the key of the shared Firebase test pr
 | `DELIVERY_RETRY_DELAY_SECONDS`     | The API          | The first pause before a deferred email is tried again                                     | 30                                        |
 | `DELIVERY_RETRY_DELAY_MAX_SECONDS` | The API          | The longest pause                                                                          | 300                                       |
 | `PROVIDER_CHECK_INTERVAL_SECONDS`  | The API          | How often it asks the mail server whether it is up                                         | 30                                        |
-| `EMAIL_BODY_RETENTION_DAYS`        | The API          | How long the bodies of a finished email are kept                                           | 30                                        |
+| `EMAIL_BODY_RETENTION_DAYS`        | The API          | How long the bodies and the reply-to of a finished email are kept                          | 30                                        |
 | `FCM_KEY_<APP>`                    | The API          | The service account key file of the app's Firebase project, such as `FCM_KEY_TEMPLATE_API` | The test key, if any                      |
 | `FCM_TEST_KEY`                     | The API          | The key file of the shared test project, for every app without a key of its own            | The app's pushes fail as `not_configured` |
 | `PUSH_RETRY_DELAY_SECONDS`         | The API          | The first pause before a push is tried again. FCM asks for at least 60                     | 60                                        |
