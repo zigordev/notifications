@@ -46,6 +46,8 @@ interface Final {
   readonly sentAt?: Date;
   readonly failedAt?: Date;
   readonly text?: string | null;
+  readonly html?: string | null;
+  readonly replyTo?: { readonly email: string; readonly name?: string };
 }
 
 async function insert(final: Final): Promise<string> {
@@ -57,8 +59,10 @@ async function insert(final: Final): Promise<string> {
       fromEmail: 'shop@zigordev.test',
       toEmail: 'ana@example.com',
       subject: 'Hello',
-      html: '<p>Hello</p>',
+      html: final.html === undefined ? '<p>Hello</p>' : final.html,
       text: final.text === undefined ? 'Hello' : final.text,
+      replyToEmail: final.replyTo?.email,
+      replyToName: final.replyTo?.name,
       status: final.status ?? 'sent',
       sentAt: final.sentAt,
       failedAt: final.failedAt,
@@ -77,6 +81,8 @@ async function stored(id: string) {
       text: emails.text,
       subject: emails.subject,
       toEmail: emails.toEmail,
+      replyToEmail: emails.replyToEmail,
+      replyToName: emails.replyToName,
       status: emails.status,
     })
     .from(emails)
@@ -128,6 +134,42 @@ describe('deleteExpiredBodies', () => {
       level: 'info',
       count: 3,
       retentionDays: 30,
+    });
+  });
+
+  it('forgets where answers go with the bodies, and keeps it on newer emails', async () => {
+    const sender = { email: 'visitor@example.com', name: 'A visitor' };
+    const oldAnswered = await insert({ sentAt: daysAgo(31), replyTo: sender });
+    const bodiesGone = await insert({
+      sentAt: daysAgo(90),
+      html: null,
+      text: null,
+      replyTo: sender,
+    });
+    const recentAnswered = await insert({ sentAt: daysAgo(29), replyTo: sender });
+
+    const count = await deleteExpiredBodies({
+      db,
+      logger: logger(),
+      retentionDays: 30,
+      now: () => now,
+    });
+
+    expect(count).toBe(2);
+    for (const id of [oldAnswered, bodiesGone]) {
+      expect(await stored(id)).toMatchObject({
+        html: null,
+        text: null,
+        replyToEmail: null,
+        replyToName: null,
+        subject: 'Hello',
+        toEmail: 'ana@example.com',
+      });
+    }
+    expect(await stored(recentAnswered)).toMatchObject({
+      html: '<p>Hello</p>',
+      replyToEmail: 'visitor@example.com',
+      replyToName: 'A visitor',
     });
   });
 

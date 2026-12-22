@@ -5,11 +5,16 @@ import { emails, pushes } from '../../db/schema.ts';
 export async function deleteBodiesBefore(db: Database, cutoff: Date): Promise<number> {
   const deleted = await db
     .update(emails)
-    .set({ html: null, text: null })
+    .set({ html: null, text: null, replyToEmail: null, replyToName: null })
     .where(
       and(
         lt(sql`coalesce(${emails.sentAt}, ${emails.failedAt})`, cutoff),
-        or(isNotNull(emails.html), isNotNull(emails.text))
+        or(
+          isNotNull(emails.html),
+          isNotNull(emails.text),
+          isNotNull(emails.replyToEmail),
+          isNotNull(emails.replyToName)
+        )
       )
     )
     .returning({ id: emails.id });

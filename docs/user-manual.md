@@ -64,7 +64,7 @@ await app.db.transaction(async (tx) => {
 | --------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `to`      | The addressee: `email` and, if wanted, `name`                                    | Required                                        |
 | `from`    | The sender: one of the app's senders in `producers.json`                         | Optional. Without it, the app's first sender    |
-| `replyTo` | Where answers go                                                                 | Optional                                        |
+| `replyTo` | Where answers go. Deleted with the bodies, 30 days after the email ends          | Optional                                        |
 | `subject` | The subject                                                                      | 1 to 998 characters, with no line break         |
 | `html`    | The HTML body                                                                    | `html`, `text` or both                          |
 | `text`    | The plain-text body                                                              | `html`, `text` or both                          |
