@@ -15,7 +15,7 @@ function file(content: string): string {
 const shop = { app: 'shop-api', senders: ['shop@zigordev.test', 'help@zigordev.test'] };
 
 describe('readProducers', () => {
-  it('reads the committed file, which names the APIs of the product template and the playground', () => {
+  it('reads the committed file, which names the APIs of the product template, the playground and the CV', () => {
     const producers = readProducers(fileURLToPath(new URL('../producers.json', import.meta.url)));
 
     expect(producers.all).toEqual([
@@ -30,6 +30,12 @@ describe('readProducers', () => {
         senders: ['no-reply@zigordev.com'],
         requestTopic: 'notifications.requests.playground-api',
         outcomeTopic: 'notifications.outcomes.playground-api',
+      },
+      {
+        app: 'cv-api',
+        senders: ['no-reply@zigordev.com'],
+        requestTopic: 'notifications.requests.cv-api',
+        outcomeTopic: 'notifications.outcomes.cv-api',
       },
     ]);
   });
