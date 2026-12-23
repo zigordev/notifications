@@ -211,29 +211,29 @@ catalogs:
       specifier: 5.1.2
       version: 5.1.2
     '@zigordev/api':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     '@zigordev/config':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     '@zigordev/dev':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     '@zigordev/events':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     '@zigordev/flags':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     '@zigordev/otel':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     '@zigordev/stack':
-      specifier: 1.16.0
-      version: 1.16.0
+      specifier: 1.17.0
+      version: 1.17.0
     '@zigordev/test':
-      specifier: 1.100.0
-      version: 1.100.0
+      specifier: 1.101.1
+      version: 1.101.1
     drizzle-kit:
       specifier: 0.31.11
       version: 0.31.11
@@ -298,10 +298,10 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       '@zigordev/dev':
         specifier: 'catalog:'
-        version: 1.100.0(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
+        version: 1.101.1(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
       '@zigordev/stack':
         specifier: 'catalog:'
-        version: 1.16.0
+        version: 1.17.0
       lefthook:
         specifier: 'catalog:'
         version: 2.3.2
@@ -331,22 +331,22 @@ importers:
         version: 1.10.0
       '@zigordev/api':
         specifier: 'catalog:'
-        version: 1.100.0(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.9)(openapi-types@12.1.3)(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)
+        version: 1.101.1(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.9)(openapi-types@12.1.3)(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)
       '@zigordev/config':
         specifier: 'catalog:'
-        version: 1.100.0(zod@4.6.7)
+        version: 1.101.1(zod@4.6.7)
       '@zigordev/events':
         specifier: 'catalog:'
-        version: 1.100.0(@opentelemetry/api@1.10.0)(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)
+        version: 1.101.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)
       '@zigordev/flags':
         specifier: 'catalog:'
-        version: 1.100.0(@grpc/grpc-js@1.14.7)(@openfeature/core@1.12.0)(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(zod@4.6.7)
+        version: 1.101.1(@grpc/grpc-js@1.14.7)(@openfeature/core@1.12.0)(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(zod@4.6.7)
       '@zigordev/notifications-events':
         specifier: workspace:*
         version: link:../../packages/notifications-events
       '@zigordev/otel':
         specifier: 'catalog:'
-        version: 1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
+        version: 1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)
@@ -377,10 +377,10 @@ importers:
         version: 8.23.1
       '@zigordev/dev':
         specifier: 'catalog:'
-        version: 1.100.0(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
+        version: 1.101.1(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
       '@zigordev/test':
         specifier: 'catalog:'
-        version: 1.100.0(bare-buffer@3.7.3)(supports-color@7.2.0)(vitest@5.1.2)
+        version: 1.101.1(bare-buffer@3.7.3)(supports-color@7.2.0)(vitest@5.1.2)
       drizzle-kit:
         specifier: 'catalog:'
         version: 0.31.11
@@ -401,10 +401,10 @@ importers:
         version: 26.6.12
       '@zigordev/dev':
         specifier: 'catalog:'
-        version: 1.100.0(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
+        version: 1.101.1(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))
       '@zigordev/events':
         specifier: 'catalog:'
-        version: 1.100.0(@opentelemetry/api@1.10.0)(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)
+        version: 1.101.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1808,24 +1808,24 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@zigordev/api@1.100.0':
-    resolution: {integrity: sha512-INexEB2I5A2QRngoL32F4+i6XjosQ2W3DWstw6XOwu2ztfVpZxB/Oxv0/L+fXPGiLncS4bF9FBliK1PY+XcKiA==}
+  '@zigordev/api@1.101.1':
+    resolution: {integrity: sha512-hpQPSBMuHnBkWVIyEU0VZjpTrw0S76kiCTEgMMr+KF5M4S+bzsDEf2c9ev3ShhSeWFKE9F1oRQXbxFil3wua2g==}
     engines: {node: '>=26'}
     peerDependencies:
-      '@zigordev/otel': ^1.100.0
+      '@zigordev/otel': ^1.101.1
       drizzle-orm: ^0.45.4
       fastify: ^5.12.0
       pg: ^8.23.0
       zod: ^4.6.0
 
-  '@zigordev/config@1.100.0':
-    resolution: {integrity: sha512-VHxlIXhyW+A2iryk5mEO/cXqEZoq/VqYTmwYCHx53uywQ85ucmNkZESMgwk6E/LojYSYcvyeRnkSoJDR8MUbuA==}
+  '@zigordev/config@1.101.1':
+    resolution: {integrity: sha512-Hc5cIgKRiYL1C05LHy1Ji1V6Ceue3524jbNENUn+zCoMi0mmmGHIcb516t39U2jrtFLgtPJmE6gET8IM4KoSqg==}
     engines: {node: '>=26'}
     peerDependencies:
       zod: ^4.6.0
 
-  '@zigordev/dev@1.100.0':
-    resolution: {integrity: sha512-hBp/CG36IizvwKyWZWg83jB+0QqwygVVy/f0TqPvo3/5S4ORRixNa+RDRI5MfyFOeVY0N7dFcW9uglKjndifQw==}
+  '@zigordev/dev@1.101.1':
+    resolution: {integrity: sha512-dSgOMINxAYTnHR9aHCQH1dv9feuuYi1h/5u8Bif/5I3FlTA43KAbaAPcUmLRTmPfGgmsNlLjNgdaGYtcX4aYsA==}
     engines: {node: '>=26'}
     hasBin: true
     peerDependencies:
@@ -1834,38 +1834,38 @@ packages:
       lefthook: ^2.2.0
       markdownlint-cli2: ^0.24.0 || ^0.25.0
 
-  '@zigordev/events@1.100.0':
-    resolution: {integrity: sha512-mqqOZpT/xUUEWOG/TPvLLFzDSiseRQeORfVSSqWneknTafegh4oKeA3HJfUL0lFo5/jYHCmpqNqpTLidfISPLw==}
+  '@zigordev/events@1.101.1':
+    resolution: {integrity: sha512-7/p+XDm6QMDPREFm9l1Vx4qt4pFzXTsPPT1eC8yezptYaTK4nHpaHqLJtRzAQsJr5DRjo8wUTzZH1z+Od1LL/g==}
     engines: {node: '>=26'}
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
-      '@zigordev/otel': ^1.100.0
+      '@zigordev/otel': ^1.101.1
       drizzle-orm: ^0.45.4
       pg: ^8.23.0
       zod: ^4.6.0
 
-  '@zigordev/flags@1.100.0':
-    resolution: {integrity: sha512-0VH3wXBqnmw85MdaUoJh0v2CbdtVp0mzCHKZRTdzAQSKgCYXoNhJX9baTjRnGNk/yX1Jjyj192z/bSnFd808Nw==}
+  '@zigordev/flags@1.101.1':
+    resolution: {integrity: sha512-7TAESgtS/RVXevvRgMQ4dwgYI1Ug143SpvJptmH93WLWYAMQuLcjO/Rvh9TkomPNvcTUS7mo3MexDW2pgfjkyA==}
     engines: {node: '>=26'}
     peerDependencies:
       '@grpc/grpc-js': ^1.14.0
       '@openfeature/server-sdk': ^1.23.0
-      '@zigordev/otel': ^1.100.0
+      '@zigordev/otel': ^1.101.1
       zod: ^4.6.0
 
-  '@zigordev/otel@1.100.0':
-    resolution: {integrity: sha512-KYfni1w4Kx+YRsdFsOKKrgWdjdjMcBxTCEmPt3q3q0Q64qcAfLAPZwn5KgQOPdhmwmLfdnU2Dllg2NdPRBfT+A==}
+  '@zigordev/otel@1.101.1':
+    resolution: {integrity: sha512-9bRS6xURn/FomSILDkpwMytON0dqyZhcnX42L5YfXTDqmcaSXh4527PvWv44FBH9ko1Xt4nUheoLjU+ydBrhNw==}
     engines: {node: '>=26'}
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@zigordev/stack@1.16.0':
-    resolution: {integrity: sha512-l5RCSpBFIwL/0+F1H56nMvvMT/Lr1N2/TwPzbBWQHHQSElhXUc+SCZ7WH4/4dxdU+1vm07Mmx7gOL7XVXcDqOg==}
+  '@zigordev/stack@1.17.0':
+    resolution: {integrity: sha512-1nDvf9+s+qhWYPZPEerF04h6pm1PQ8yQ1eVfPlf6Okx2RDj32PbCnzwAat+cYE6SlyvogV/pS8FfPO+o3/qmHw==}
     engines: {node: '>=26'}
     hasBin: true
 
-  '@zigordev/test@1.100.0':
-    resolution: {integrity: sha512-/tlIZuofPcXaG7OCOesFib6f7q3JA7wX3z0YH4aK6iibW2Tr5pCn/SxDkYKbyxuINRMBfd3CY784Gn5n9Q5zxw==}
+  '@zigordev/test@1.101.1':
+    resolution: {integrity: sha512-6wKerEE2CawOFIPg1akmuW8IQn8dB0b1JhCShmDyLPHcjer3xk8tz/jW9JkJArAWgdLagGrFAlEQqKrXXtcY9A==}
     engines: {node: '>=26'}
     peerDependencies:
       vitest: ^5.1.0
@@ -5561,12 +5561,12 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@zigordev/api@1.100.0(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.9)(openapi-types@12.1.3)(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)':
+  '@zigordev/api@1.101.1(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(fastify@5.12.9)(openapi-types@12.1.3)(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)':
     dependencies:
       '@fastify/rate-limit': 11.3.0
       '@fastify/swagger': 9.10.0(supports-color@7.2.0)
       '@fastify/swagger-ui': 6.1.5
-      '@zigordev/otel': 1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
+      '@zigordev/otel': 1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
       drizzle-orm: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)
       fastify: 5.12.9
       fastify-type-provider-zod: 7.0.0(@fastify/swagger@9.10.0(supports-color@7.2.0))(fastify@5.12.9)(openapi-types@12.1.3)(zod@4.6.7)
@@ -5576,11 +5576,11 @@ snapshots:
       - openapi-types
       - supports-color
 
-  '@zigordev/config@1.100.0(zod@4.6.7)':
+  '@zigordev/config@1.101.1(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
-  '@zigordev/dev@1.100.0(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))':
+  '@zigordev/dev@1.101.1(@biomejs/biome@2.6.11)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@7.2.0))':
     dependencies:
       '@biomejs/biome': 2.6.11
       '@commitlint/cli': 21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2)
@@ -5588,28 +5588,28 @@ snapshots:
       lefthook: 2.3.2
       markdownlint-cli2: 0.24.2(supports-color@7.2.0)
 
-  '@zigordev/events@1.100.0(@opentelemetry/api@1.10.0)(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)':
+  '@zigordev/events@1.101.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1))(pg@8.23.1)(supports-color@7.2.0)(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@platformatic/kafka': 2.23.0(supports-color@7.2.0)
-      '@zigordev/otel': 1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
+      '@zigordev/otel': 1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
       drizzle-orm: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)
       pg: 8.23.1
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
 
-  '@zigordev/flags@1.100.0(@grpc/grpc-js@1.14.7)(@openfeature/core@1.12.0)(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(zod@4.6.7)':
+  '@zigordev/flags@1.101.1(@grpc/grpc-js@1.14.7)(@openfeature/core@1.12.0)(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0))(zod@4.6.7)':
     dependencies:
       '@grpc/grpc-js': 1.14.7
       '@openfeature/flagd-provider': 0.18.0(@grpc/grpc-js@1.14.7)(@openfeature/core@1.12.0)(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))
       '@openfeature/server-sdk': 1.23.0(@openfeature/core@1.12.0)
-      '@zigordev/otel': 1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
+      '@zigordev/otel': 1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@openfeature/core'
 
-  '@zigordev/otel@1.100.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)':
+  '@zigordev/otel@1.101.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
@@ -5627,9 +5627,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@zigordev/stack@1.16.0': {}
+  '@zigordev/stack@1.17.0': {}
 
-  '@zigordev/test@1.100.0(bare-buffer@3.7.3)(supports-color@7.2.0)(vitest@5.1.2)':
+  '@zigordev/test@1.101.1(bare-buffer@3.7.3)(supports-color@7.2.0)(vitest@5.1.2)':
     dependencies:
       '@testcontainers/postgresql': 12.2.3(bare-buffer@3.7.3)(supports-color@7.2.0)
       pg: 8.23.1
