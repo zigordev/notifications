@@ -5,7 +5,7 @@ import * as z from 'zod';
 const appName = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 const producerSchema = z.strictObject({
-  app: z.string().regex(appName, 'is lower case words joined by dashes, such as playground-api'),
+  app: z.string().regex(appName, 'is lower case words joined by dashes, such as template-api'),
   senders: z.array(z.email().max(254)).min(1),
 });
 
