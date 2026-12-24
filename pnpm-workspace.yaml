@@ -3,7 +3,7 @@ packages:
   - packages/*
 
 catalog:
-  "@biomejs/biome": 2.6.11
+  "@biomejs/biome": 2.6.12
   "@commitlint/cli": 21.3.0
   "@grpc/grpc-js": 1.14.7
   "@openfeature/server-sdk": 1.23.0
@@ -22,14 +22,14 @@ catalog:
   "@zigordev/test": 1.107.0
   "drizzle-kit": 0.31.11
   "drizzle-orm": 0.45.4
-  "fastify": 5.12.9
-  "lefthook": 2.3.2
-  "markdownlint-cli2": 0.24.2
-  "nodemailer": 10.6.6
-  "pg-boss": 12.41.0
+  "fastify": 5.12.10
+  "lefthook": 2.3.3
+  "markdownlint-cli2": 0.25.0
+  "nodemailer": 10.6.11
+  "pg-boss": 12.43.0
   "semantic-release": 25.0.9
-  "testcontainers": 12.2.2
-  "typescript": 7.0.2
+  "testcontainers": 12.2.3
+  "typescript": 7.1.2
   "vitest": 5.1.2
   "zod": 4.6.7
 
