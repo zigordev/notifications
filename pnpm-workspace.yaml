@@ -27,8 +27,8 @@ catalog:
   "markdownlint-cli2": 0.25.0
   "nodemailer": 10.6.11
   "pg-boss": 12.43.0
-  "semantic-release": 26.0.1
-  "testcontainers": 12.2.3
+  "semantic-release": 26.0.3
+  "testcontainers": 12.2.4
   "typescript": 7.1.2
   "vitest": 5.1.2
   "zod": 4.6.7
@@ -42,7 +42,7 @@ catalogMode: strict
 overrides:
   "@esbuild-kit/core-utils>esbuild": 0.28.2
   "archiver-utils>glob": 14.0.9
-  "katex": 0.19.1
+  "katex": 0.19.4
 
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
