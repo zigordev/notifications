@@ -223,7 +223,7 @@ The names are the contract with those rules. Renaming one of these metrics, an `
 
 ## How it reaches production
 
-On a merge to `main`, Publish builds `ghcr.io/zigordev/notifications-api` for arm64 and attests it. Deploy then sends the commit to the host, and waits until `https://notifications.zigordev.com/health` names it, or rolls back. Release tags the next version and publishes `@zigordev/notifications-events` to npm when a merge's title gives one: a `feat` gives a minor version, a `fix` a patch. [How it reaches production](docs/cloud-first-deploy.md) says what each step needs.
+`.github/workflows/ci.yml` runs the pipeline and its gate `check` on a pull request: once for each push and once for each edit of its title, its description or its labels, in two queues, so that neither run stops the other. On a merge to `main`, Publish builds `ghcr.io/zigordev/notifications-api` for arm64 and attests it. Deploy then sends the commit to the host, and waits until `https://notifications.zigordev.com/health` names it, or rolls back. Release tags the next version and publishes `@zigordev/notifications-events` to npm when a merge's title gives one: a `feat` gives a minor version, a `fix` a patch. [How it reaches production](docs/cloud-first-deploy.md) says what each step needs.
 
 ## What is left for later
 
