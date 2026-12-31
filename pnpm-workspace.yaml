@@ -42,7 +42,6 @@ catalogMode: strict
 overrides:
   "@esbuild-kit/core-utils>esbuild": 0.28.2
   "@fastify/static>glob": 15.0.20
-  "archiver-utils>glob": 14.0.9
   "katex": 0.19.4
 
 minimumReleaseAge: 1440
