@@ -48,6 +48,8 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@zigordev/*"
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  - "@platformatic/kafka@2.24.0"
 
 allowBuilds:
   cpu-features: false
